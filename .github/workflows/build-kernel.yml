@@ -116,6 +116,17 @@ jobs:
           echo "$clang_bin" >> "$GITHUB_PATH"
           "$clang_bin/clang" --version | head -1
 
+      - name: Add SUSFS no_su compat shim
+        run: |
+          cat >> fs/susfs.c <<'SHIM'
+
+          /* compat shim: BakaSU rc3 expects these, SUSFS v2.2.0 doesn't provide them */
+          int susfs_is_current_proc_no_su(void) { return 0; }
+          int susfs_set_current_proc_no_su(void) { return 0; }
+          int susfs_clear_current_proc_no_su(void) { return 0; }
+          int susfs_set_current_proc_umounted_for_zygote_next(void) { return 0; }
+          SHIM
+
       - name: Build ${{ matrix.device }}
         run: |
           export ARCH=arm64 SUBARCH=arm64
@@ -129,9 +140,7 @@ jobs:
             arch/arm64/configs/vendor/xiaomi/${{ matrix.device }}.config \
             arch/arm64/configs/vendor/xiaomi/droidspaces.config
 
-          # 4.9 的 SUSFS 太旧，无法满足 BakaSU rc3 的新 API，先关闭以保证链接通过
-          scripts/config --file out/.config -d KSU_SUSFS
-          make O=out ARCH=arm64 olddefconfig
+          
 
           # never let a stale image be packaged as a success
           rm -f out/arch/arm64/boot/Image.gz-dtb
