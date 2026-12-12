@@ -76,7 +76,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends \
             bc bison flex libssl-dev libelf-dev make git zip unzip curl \
-                        libncurses-dev gcc python3 cpio gzip lz4 libxml2
+            libncurses-dev gcc python3 cpio gzip lz4
+            # ZyC clang 的 ld.lld 需要 libxml2.so.2，不同 Ubuntu 版本包名不同
+            sudo apt-get install -y libxml2t64 || sudo apt-get install -y libxml2 || true
+            ldconfig -p | grep libxml2 || true
 
       - name: Set up ccache-ECS (cctv18)
         run: |
