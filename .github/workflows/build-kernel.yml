@@ -65,6 +65,11 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 1
+          
+      - name: Bump KernelSU to latest
+        run: |
+          git submodule update --init --remote KernelSU
+          git -C KernelSU log -1 --format='%h %s'
 
       - name: Install build dependencies
         run: |
