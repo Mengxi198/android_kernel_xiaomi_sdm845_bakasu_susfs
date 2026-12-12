@@ -129,9 +129,12 @@ jobs:
             arch/arm64/configs/vendor/xiaomi/${{ matrix.device }}.config \
             arch/arm64/configs/vendor/xiaomi/droidspaces.config
 
+          # 4.9 的 SUSFS 太旧，无法满足 BakaSU rc3 的新 API，先关闭以保证链接通过
+          scripts/config --file out/.config -d KSU_SUSFS
+          make O=out ARCH=arm64 olddefconfig
+
           # never let a stale image be packaged as a success
           rm -f out/arch/arm64/boot/Image.gz-dtb
-
           make -j"$(nproc)" O=out ARCH=arm64 \
             CC="ccache clang -fuse-ld=lld" LD=ld.lld \
             CROSS_COMPILE=aarch64-linux-gnu- \
