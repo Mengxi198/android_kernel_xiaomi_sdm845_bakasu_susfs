@@ -66,10 +66,11 @@ jobs:
           submodules: recursive
           fetch-depth: 1
           
-      - name: Bump KernelSU to latest
+      - name: Pin KernelSU to v4.2.0-rc3
         run: |
-          git submodule update --init --remote KernelSU
-          git -C KernelSU log -1 --format='%h %s'
+          git -C KernelSU fetch --tags origin
+          git -C KernelSU checkout v4.2.0-rc3
+          git -C KernelSU log -1 --oneline
 
       - name: Install build dependencies
         run: |
